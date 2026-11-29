@@ -1,0 +1,186 @@
+-- ARMM HUB V2 - UI template for Roblox Studio (your own experience)
+-- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
+-- Buttons are UI placeholders; connect them to your own game systems safely.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ARMM_HUB_V2"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function corner(parent, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 10)
+    c.Parent = parent
+    return c
+end
+local function stroke(parent, color, thickness, transparency)
+    local s = Instance.new("UIStroke")
+    s.Color = color or Color3.fromRGB(30, 145, 255)
+    s.Thickness = thickness or 1
+    s.Transparency = transparency or 0
+    s.Parent = parent
+    return s
+end
+local function makeLabel(parent, text, size, bold)
+    local l = Instance.new("TextLabel")
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+    l.TextSize = size or 14
+    l.TextColor3 = Color3.fromRGB(230, 240, 255)
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.TextWrapped = true
+    l.Parent = parent
+    return l
+end
+
+local panel = Instance.new("Frame")
+panel.Name = "MainPanel"
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.new(0.92, 0, 0, 460)
+panel.BackgroundColor3 = Color3.fromRGB(7, 12, 25)
+panel.BackgroundTransparency = 0.06
+panel.Parent = gui
+corner(panel, 16); stroke(panel, Color3.fromRGB(20, 130, 255), 2)
+local sizeConstraint = Instance.new("UISizeConstraint")
+sizeConstraint.MinSize = Vector2.new(300, 350)
+sizeConstraint.MaxSize = Vector2.new(700, 540)
+sizeConstraint.Parent = panel
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 76)
+header.BackgroundColor3 = Color3.fromRGB(9, 25, 55)
+header.Parent = panel
+corner(header, 16)
+local title = makeLabel(header, "♛  ARMM HUB V2", 24, true)
+title.Position = UDim2.new(0, 16, 0, 10); title.Size = UDim2.new(1, -80, 0, 30)
+title.TextColor3 = Color3.fromRGB(65, 170, 255)
+local subtitle = makeLabel(header, "FUTURISTIC GAME UI  •  MOBILE READY", 10, true)
+subtitle.Position = UDim2.new(0, 18, 0, 44); subtitle.Size = UDim2.new(1, -36, 0, 18)
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 34, 0, 34); close.Position = UDim2.new(1, -46, 0, 12)
+close.Text = "×"; close.TextSize = 24; close.Font = Enum.Font.GothamBold
+close.TextColor3 = Color3.new(1,1,1); close.BackgroundColor3 = Color3.fromRGB(22, 45, 78)
+close.Parent = header; corner(close, 9)
+close.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+local nav = Instance.new("Frame")
+nav.Position = UDim2.new(0, 10, 0, 86); nav.Size = UDim2.new(0, 112, 1, -98)
+nav.BackgroundColor3 = Color3.fromRGB(10, 19, 38); nav.Parent = panel; corner(nav, 10)
+local navLayout = Instance.new("UIListLayout")
+navLayout.Padding = UDim.new(0, 6); navLayout.SortOrder = Enum.SortOrder.LayoutOrder; navLayout.Parent = nav
+local navPad = Instance.new("UIPadding"); navPad.PaddingTop = UDim.new(0, 8); navPad.PaddingLeft = UDim.new(0, 6); navPad.PaddingRight = UDim.new(0, 6); navPad.Parent = nav
+
+local content = Instance.new("Frame")
+content.Position = UDim2.new(0, 132, 0, 86); content.Size = UDim2.new(1, -142, 1, -98)
+content.BackgroundTransparency = 1; content.Parent = panel
+
+local pages = {}
+local currentPage
+local function showPage(name)
+    for pageName, frame in pairs(pages) do frame.Visible = pageName == name end
+    currentPage = name
+end
+local function createPage(name)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = name; page.Size = UDim2.fromScale(1,1); page.BackgroundColor3 = Color3.fromRGB(10, 18, 35)
+    page.BackgroundTransparency = 0.12; page.BorderSizePixel = 0; page.ScrollBarThickness = 4
+    page.CanvasSize = UDim2.new(0,0,0,0); page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false; page.Parent = content; corner(page, 10); stroke(page, Color3.fromRGB(20, 90, 160), 1, 0.5)
+    local layout = Instance.new("UIListLayout"); layout.Padding = UDim.new(0, 8); layout.Parent = page
+    local pad = Instance.new("UIPadding"); pad.PaddingTop = UDim.new(0, 10); pad.PaddingBottom = UDim.new(0, 10); pad.PaddingLeft = UDim.new(0, 10); pad.PaddingRight = UDim.new(0, 10); pad.Parent = page
+    pages[name] = page
+    return page
+end
+local function section(page, text)
+    local l = makeLabel(page, text, 16, true); l.Size = UDim2.new(1, 0, 0, 28); l.TextColor3 = Color3.fromRGB(65, 170, 255)
+    return l
+end
+local function actionButton(page, text, callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 0, 38); b.BackgroundColor3 = Color3.fromRGB(15, 70, 135)
+    b.Text = text; b.Font = Enum.Font.GothamBold; b.TextSize = 13; b.TextColor3 = Color3.new(1,1,1)
+    b.Parent = page; corner(b, 8); stroke(b, Color3.fromRGB(40, 150, 255), 1)
+    b.MouseButton1Click:Connect(function() if callback then callback() end end)
+    return b
+end
+local function toggleRow(page, text, initial, callback)
+    local row = Instance.new("Frame"); row.Size = UDim2.new(1, 0, 0, 42); row.BackgroundColor3 = Color3.fromRGB(16, 27, 48); row.Parent = page; corner(row, 8)
+    local label = makeLabel(row, text, 13, false); label.Position = UDim2.new(0, 10, 0, 0); label.Size = UDim2.new(1, -62, 1, 0)
+    local btn = Instance.new("TextButton"); btn.Size = UDim2.new(0, 42, 0, 24); btn.Position = UDim2.new(1, -50, 0.5, -12)
+    btn.Text = ""; btn.Parent = row; corner(btn, 12)
+    local on = initial == true
+    local function paint() btn.BackgroundColor3 = on and Color3.fromRGB(0, 135, 255) or Color3.fromRGB(55, 65, 85) end
+    paint()
+    btn.MouseButton1Click:Connect(function() on = not on; paint(); if callback then callback(on) end end)
+    return function() return on end
+end
+local function toast(text)
+    local msg = Instance.new("TextLabel"); msg.Size = UDim2.new(1, -20, 0, 34); msg.Position = UDim2.new(0, 10, 1, -44)
+    msg.BackgroundColor3 = Color3.fromRGB(0, 90, 160); msg.TextColor3 = Color3.new(1,1,1); msg.Font = Enum.Font.GothamBold; msg.TextSize = 12
+    msg.Text = text; msg.Parent = panel; corner(msg, 8)
+    task.delay(2, function() if msg.Parent then msg:Destroy() end end)
+end
+
+local main = createPage("Main")
+section(main, "WELCOME TO ARMM HUB")
+actionButton(main, "Demo Button  •  Click", function() toast("ARMM UI is running!") end)
+toggleRow(main, "Example Toggle", false, function(v) toast(v and "Toggle ON" or "Toggle OFF") end)
+
+local haki = createPage("Haki Shop")
+section(haki, "HAKI SHOP  •  YOUR GAME")
+actionButton(haki, "Open shop interface", function() toast("Connect this button to your own shop system") end)
+toggleRow(haki, "Auto-open shop UI (demo)", false, function(v) toast(v and "Demo ON" or "Demo OFF") end)
+
+local teleport = createPage("Teleport")
+section(teleport, "TELEPORT DESTINATIONS")
+for _, destination in ipairs({"Spawn", "Town", "Training Area"}) do
+    actionButton(teleport, "Go to " .. destination, function() toast("Connect " .. destination .. " to your own game teleport") end)
+end
+
+local server = createPage("Server")
+section(server, "SERVER TOOLS  •  YOUR EXPERIENCE")
+actionButton(server, "Refresh server list (demo)", function() toast("Connect to your own server browser") end)
+actionButton(server, "Switch server (demo)", function() toast("Server switching is a placeholder") end)
+
+local settings = createPage("Settings")
+section(settings, "UI SETTINGS")
+toggleRow(settings, "Show UI", true, function(v) panel.Visible = v end)
+toggleRow(settings, "Blue glow", true, function(v) toast(v and "Glow enabled" or "Glow disabled") end)
+actionButton(settings, "Reset UI position", function() panel.Position = UDim2.fromScale(0.5, 0.5); toast("Position reset") end)
+
+local navItems = {"Main", "Haki Shop", "Teleport", "Server", "Settings"}
+for i, name in ipairs(navItems) do
+    local b = Instance.new("TextButton"); b.LayoutOrder = i; b.Size = UDim2.new(1, 0, 0, 42)
+    b.BackgroundColor3 = Color3.fromRGB(15, 35, 65); b.Text = name; b.Font = Enum.Font.GothamBold; b.TextSize = 11
+    b.TextColor3 = Color3.fromRGB(220, 235, 255); b.Parent = nav; corner(b, 8)
+    b.MouseButton1Click:Connect(function()
+        showPage(name)
+        for _, item in ipairs(nav:GetChildren()) do
+            if item:IsA("TextButton") then item.BackgroundColor3 = item == b and Color3.fromRGB(0, 95, 190) or Color3.fromRGB(15, 35, 65) end
+        end
+    end)
+end
+showPage("Main")
+nav:FindFirstChild("Main").BackgroundColor3 = Color3.fromRGB(0, 95, 190)
+
+-- Drag the panel using the header; keep usable on mouse and touch.
+local dragging, dragStart, startPos = false, nil, nil
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = input.Position; startPos = panel.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        panel.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
